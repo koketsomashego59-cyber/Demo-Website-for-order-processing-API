@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retail Store — Order Processing API</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .title-group .header-purpose {
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .title-group .header-tip {
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .badge.live .dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .badge.demo .dot {
+      background: var(--warning);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.05s, opacity 0.15s;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .toolbar select {
+      width: auto;
+      min-width: 140px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .product-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 12px;
+      color: var(--muted);
+    }
+
+    .toast {
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+      border: 1px solid transparent;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.success {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    .toast.error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .toast.info {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .api-log {
+      margin-top: 20px;
+    }
+
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 200px;
+    }
+
+    .muted-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .scenario-section {
+      margin-top: 24px;
+    }
+
+    .purpose-callout {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      color: var(--text);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .http-methods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .http-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .http-pill strong {
+      color: var(--accent);
+    }
+
+    .screenshot-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .screenshot-frame img {
+      display: block;
+      width: 100%;
+      max-width: 820px;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
+    .screenshot-caption {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Retail Store — Order Processing API</h1>
+        <p>Manage customer orders, export <code>.txt</code> receipts, and inspect REST calls</p>
+        <p class="header-purpose">This application is meant to manage orders (not just create them) through REST API HTTP requests.</p>
+        <p class="header-tip">Download the ZIP and use <strong>VS Code</strong>, <strong>Apache NetBeans</strong>, and <strong>IntelliJ IDEA</strong> to get the full experience.</p>
+      </div>
+      <div class="header-actions">
+        <span id="modeBadge" class="badge demo">
+          <span class="dot"></span>
+          <span id="modeText">Checking API...</span>
+        </span>
+      </div>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <section class="stats-grid" aria-label="Order summary">
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value" id="statOrders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Units Ordered</div>
+        <div class="stat-value" id="statUnits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Top Product</div>
+        <div class="stat-value" id="statTopProduct">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Backend Endpoint</div>
+        <div class="stat-value" style="font-size: 1rem; margin-top: 10px;"><code>/Customers</code></div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card" aria-labelledby="formHeading">
+        <h2>
+          <span id="formHeading">Create New Order</span>
+          <span id="editingTag" class="product-pill" style="display:none;">Editing</span>
+        </h2>
+
+        <form id="orderForm">
+          <input type="hidden" id="orderIdInput" />
+
+          <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input
+              id="customerName"
+              type="text"
+              maxlength="100"
+              placeholder="e.g. Alice Mokoena"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="productSelect">Product</label>
+            <select id="productSelect" required>
+              <option value="">Select a product...</option>
+              <option value="PC">PC</option>
+              <option value="Laptop">Laptop</option>
+              <option value="Phone">Phone</option>
+              <option value="Tablet">Tablet</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quantityInput">Quantity</label>
+            <input
+              id="quantityInput"
+              type="number"
+              min="1"
+              step="1"
+              value="1"
+              required
+            />
+          </div>
+
+          <div class="btn-row">
+            <button id="submitBtn" class="btn-primary" type="submit">Create Order</button>
+            <button id="cancelEditBtn" class="btn-secondary" type="button" style="display:none;">Cancel</button>
+          </div>
+        </form>
+
+        <p class="muted-note">
+          Live mode sends requests to the Spring Boot + MySQL backend (<code>localhost:8083</code>).
+          Demo mode stores sample orders in your browser's <code>localStorage</code>.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="ordersHeading">
+        <h2>
+          <span id="ordersHeading">Customer Orders</span>
+          <button id="refreshBtn" class="btn-secondary btn-sm" type="button">Refresh</button>
+        </h2>
+
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search by ID or customer name..." />
+          <select id="filterProduct" aria-label="Filter by product">
+            <option value="">All Products</option>
+            <option value="PC">PC</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Phone">Phone</option>
+            <option value="Tablet">Tablet</option>
+          </select>
+          <button id="resetDemoBtn" class="btn-secondary btn-sm" type="button" style="display:none;">Reset Demo Data</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer Name</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display:none;">
+          No matching orders found. Create one using the form on the left.
+        </div>
+
+        <div class="api-log">
+          <label for="apiConsole">Last API Activity</label>
+          <pre id="apiConsole">Initializing...</pre>
+        </div>
+      </section>
+    </div>
+
+    <section class="card scenario-section" aria-labelledby="scenarioHeading">
+      <h2>
+        <span id="scenarioHeading">Project Purpose &amp; Scenario</span>
+        <span class="product-pill">REST API Overview</span>
+      </h2>
+
+      <div class="purpose-callout">
+        <p>
+          This project's purpose is not to create orders — the whole purpose of this application is
+          <strong>how to manage orders, not create orders</strong>. You can create as many orders as you want,
+          but the scenario explains how staff members can manage orders through <strong>REST APIs</strong>.
+          REST APIs communicate through <strong>HTTP requests</strong>, and the HTTP requests that this
+          project consists of are <strong>orders HTTP requests</strong>.
+        </p>
+
+        <div class="http-methods" aria-label="Order HTTP requests">
+          <span class="http-pill"><strong>GET</strong> /Customers</span>
+          <span class="http-pill"><strong>POST</strong> /Customers</span>
+          <span class="http-pill"><strong>PUT</strong> /Customers/{id}</span>
+          <span class="http-pill"><strong>DELETE</strong> /Customers/{id}</span>
+        </div>
+      </div>
+
+      <div class="screenshot-frame">
+        <img
+          src="scenario.png"
+          alt="Scenario specification describing the Spring Boot REST-based Order Processing API"
+        />
+      </div>
+      <p class="screenshot-caption">
+        Project scenario specification: REST-based Order Processing API using Spring Boot, MVC, JPA, and CRUD HTTP endpoints.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DEMO_STORAGE_KEY = "order_processing_demo_orders_v1";
+      const INITIAL_DEMO_DATA = [
+        { orderId: 1, customerName: "Alice Mokoena", product: "Laptop", quantity: 2 },
+        { orderId: 2, customerName: "Thabo Ndlovu", product: "Phone", quantity: 1 },
+        { orderId: 3, customerName: "Lerato Molefe", product: "Tablet", quantity: 3 }
+      ];
+
+      // Relative endpoint when served by Spring Boot (http://localhost:8083)
+      const API_BASE = "/Customers";
+
+      let isLiveMode = false;
+      let orders = [];
+
+      const els = {
+        modeBadge: document.getElementById("modeBadge"),
+        modeText: document.getElementById("modeText"),
+        resetDemoBtn: document.getElementById("resetDemoBtn"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        toast: document.getElementById("toast"),
+        statOrders: document.getElementById("statOrders"),
+        statUnits: document.getElementById("statUnits"),
+        statTopProduct: document.getElementById("statTopProduct"),
+        orderForm: document.getElementById("orderForm"),
+        formHeading: document.getElementById("formHeading"),
+        editingTag: document.getElementById("editingTag"),
+        orderIdInput: document.getElementById("orderIdInput"),
+        customerName: document.getElementById("customerName"),
+        productSelect: document.getElementById("productSelect"),
+        quantityInput: document.getElementById("quantityInput"),
+        submitBtn: document.getElementById("submitBtn"),
+        cancelEditBtn: document.getElementById("cancelEditBtn"),
+        searchInput: document.getElementById("searchInput"),
+        filterProduct: document.getElementById("filterProduct"),
+        ordersBody: document.getElementById("ordersBody"),
+        emptyState: document.getElementById("emptyState"),
+        apiConsole: document.getElementById("apiConsole")
+      };
+
+      function showToast(message, type = "info") {
+        els.toast.textContent = message;
+        els.toast.className = "toast show " + type;
+      }
+
+      function logActivity(method, url, status, payload) {
+        const timestamp = new Date().toLocaleTimeString();
+        const modeLabel = isLiveMode ? "LIVE" : "DEMO";
+        const bodyText = payload !== undefined ? "\n" + JSON.stringify(payload, null, 2) : "";
+        els.apiConsole.textContent = `[${timestamp}] [${modeLabel}] ${method} ${url} -> ${status}${bodyText}`;
+      }
+
+      function updateModeUI() {
+        if (isLiveMode) {
+          els.modeBadge.className = "badge live";
+          els.modeText.textContent = "Live API (MySQL)";
+          els.resetDemoBtn.style.display = "none";
+        } else {
+          els.modeBadge.className = "badge demo";
+          els.modeText.textContent = "Demo Mode (Browser)";
+          els.resetDemoBtn.style.display = "inline-block";
+        }
+      }
+
+      function loadDemoOrders() {
+        try {
+          const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(INITIAL_DEMO_DATA));
+            return structuredClone(INITIAL_DEMO_DATA);
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : structuredClone(INITIAL_DEMO_DATA);
+        } catch {
+          return structuredClone(INITIAL_DEMO_DATA);
+        }
+      }
+
+      function saveDemoOrders(list) {
+        try {
+          localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(list));
+        } catch {
+          // Ignore storage quota errors in restricted browsers
+        }
+      }
+
+      async function apiFetch(url, options = {}) {
+        const res = await fetch(url, {
+          headers: { "Content-Type": "application/json" },
+          ...options
+        });
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.message) errMsg = errJson.message;
+          } catch {
+            // Keep HTTP status fallback
+          }
+          throw new Error(errMsg);
+        }
+        if (res.status === 204) return null;
+        return res.json();
+      }
+
+      async function detectAndLoad() {
+        const canTrySameOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
+        if (canTrySameOrigin) {
+          try {
+            const data = await apiFetch(API_BASE);
+            if (Array.isArray(data)) {
+              isLiveMode = true;
+              orders = data;
+              updateModeUI();
+              renderAll();
+              logActivity("GET", API_BASE, "200 OK", data);
+              return;
+            }
+          } catch {
+            // Fall back cleanly to browser demo mode
+          }
+        }
+
+        isLiveMode = false;
+        orders = loadDemoOrders();
+        updateModeUI();
+        renderAll();
+        logActivity("GET", "(localStorage)", "DEMO READY", orders);
+      }
+
+      function renderStats() {
+        const totalOrders = orders.length;
+        const totalUnits = orders.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+
+        const countsByProduct = {};
+        for (const item of orders) {
+          countsByProduct[item.product] = (countsByProduct[item.product] || 0) + (Number(item.quantity) || 0);
+        }
+
+        let topProduct = "—";
+        let topUnits = 0;
+        for (const [product, qty] of Object.entries(countsByProduct)) {
+          if (qty > topUnits) {
+            topUnits = qty;
+            topProduct = product;
+          }
+        }
+
+        els.statOrders.textContent = String(totalOrders);
+        els.statUnits.textContent = String(totalUnits);
+        els.statTopProduct.textContent = topProduct;
+      }
+
+      function getFilteredOrders() {
+        const query = els.searchInput.value.trim().toLowerCase();
+        const productFilter = els.filterProduct.value;
+
+        return orders.filter((order) => {
+          const matchesProduct = !productFilter || order.product === productFilter;
+          const matchesQuery =
+            !query ||
+            String(order.orderId).includes(query) ||
+            (order.customerName || "").toLowerCase().includes(query) ||
+            (order.product || "").toLowerCase().includes(query);
+          return matchesProduct && matchesQuery;
+        });
+      }
+
+      function renderTable() {
+        const filtered = getFilteredOrders();
+        els.ordersBody.innerHTML = "";
+
+        if (filtered.length === 0) {
+          els.emptyState.style.display = "block";
+          return;
+        }
+        els.emptyState.style.display = "none";
+
+        for (const order of filtered) {
+          const tr = document.createElement("tr");
+
+          const idTd = document.createElement("td");
+          idTd.textContent = "#" + order.orderId;
+
+          const nameTd = document.createElement("td");
+          nameTd.textContent = order.customerName;
+
+          const prodTd = document.createElement("td");
+          const pill = document.createElement("span");
+          pill.className = "product-pill";
+          pill.textContent = order.product;
+          prodTd.appendChild(pill);
+
+          const qtyTd = document.createElement("td");
+          qtyTd.textContent = String(order.quantity);
+
+          const actionsTd = document.createElement("td");
+          actionsTd.className = "actions-cell";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-secondary btn-sm";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => startEdit(order));
+
+          const txtBtn = document.createElement("button");
+          txtBtn.type = "button";
+          txtBtn.className = "btn-secondary btn-sm";
+          txtBtn.textContent = ".txt";
+          txtBtn.title = "Download individual order receipt";
+          txtBtn.addEventListener("click", () => downloadOrderTxt(order));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => handleDelete(order.orderId));
+
+          actionsTd.append(editBtn, txtBtn, delBtn);
+          tr.append(idTd, nameTd, prodTd, qtyTd, actionsTd);
+          els.ordersBody.appendChild(tr);
+        }
+      }
+
+      function renderAll() {
+        renderStats();
+        renderTable();
+      }
+
+      function startEdit(order) {
+        els.orderIdInput.value = String(order.orderId);
+        els.customerName.value = order.customerName;
+        els.productSelect.value = order.product;
+        els.quantityInput.value = String(order.quantity);
+        els.formHeading.textContent = "Update Order #" + order.orderId;
+        els.editingTag.style.display = "inline-block";
+        els.submitBtn.textContent = "Save Changes";
+        els.cancelEditBtn.style.display = "inline-block";
+        els.customerName.focus();
+      }
+
+      function resetForm() {
+        els.orderForm.reset();
+        els.orderIdInput.value = "";
+        els.quantityInput.value = "1";
+        els.formHeading.textContent = "Create New Order";
+        els.editingTag.style.display = "none";
+        els.submitBtn.textContent = "Create Order";
+        els.cancelEditBtn.style.display = "none";
+      }
+
+      async function handleFormSubmit(event) {
+        event.preventDefault();
+        const editingId = els.orderIdInput.value ? Number(els.orderIdInput.value) : null;
+        const customerName = els.customerName.value.trim();
+        const product = els.productSelect.value.trim();
+        const quantity = Number(els.quantityInput.value);
+
+        if (!customerName || customerName.length > 100) {
+          showToast("Customer name is required (maximum 100 characters).", "error");
+          return;
+        }
+        if (!product) {
+          showToast("Please select a product.", "error");
+          return;
+        }
+        if (!Number.isInteger(quantity) || quantity < 1) {
+          showToast("Quantity must be a whole number of at least 1.", "error");
+          return;
+        }
+
+        const payload = { customerName, product, quantity };
+
+        try {
+          if (isLiveMode) {
+            if (editingId) {
+              const updated = await apiFetch(`${API_BASE}/${editingId}`, {
+                method: "PUT",
+                body: JSON.stringify(payload)
+              });
+              orders = orders.map((o) => (o.orderId === editingId ? updated : o));
+              logActivity("PUT", `${API_BASE}/${editingId}`, "200 OK", updated);
+              showToast(`Order #${editingId} updated in MySQL.`, "success");
+            } else {
+              const created = await apiFetch(API_BASE, {
+                method: "POST",
+                body: JSON.stringify(payload)
+              });
+              orders.push(created);
+              logActivity("POST", API_BASE, "201 Created", created);
+              showToast(`Order #${created.orderId} created in MySQL.`, "success");
+            }
+          } else {
+            if (editingId) {
+              orders = orders.map((o) =>
+                o.orderId === editingId ? { orderId: editingId, ...payload } : o
+              );
+              saveDemoOrders(orders);
+              logActivity("PUT", `${API_BASE}/${editingId} (demo)`, "200 OK", { orderId: editingId, ...payload });
+              showToast(`Order #${editingId} updated (Demo Mode).`, "success");
+            } else {
+              const nextId = orders.reduce((max, o) => Math.max(max, Number(o.orderId) || 0), 0) + 1;
+              const created = { orderId: nextId, ...payload };
+              orders.push(created);
+              saveDemoOrders(orders);
+              logActivity("POST", `${API_BASE} (demo)`, "201 Created", created);
+              showToast(`Order #${nextId} created (Demo Mode).`, "success");
+            }
+          }
+          resetForm();
+          renderAll();
+        } catch (err) {
+          showToast("Request failed: " + err.message, "error");
+          logActivity(editingId ? "PUT" : "POST", API_BASE, "ERROR", { message: err.message });
+        }
+      }
+
+      async function handleDelete(orderId) {
+        if (!window.confirm(`Delete order #${orderId}?`)) return;
+        try {
+          if (isLiveMode) {
+            await apiFetch(`${API_BASE}/${orderId}`, { method: "DELETE" });
+            logActivity("DELETE", `${API_BASE}/${orderId}`, "204 No Content");
+            showToast(`Order #${orderId} deleted from MySQL.`, "success");
+          } else {
+            orders = orders.filter((o) => o.orderId !== orderId);
+            saveDemoOrders(orders);
+            logActivity("DELETE", `${API_BASE}/${orderId} (demo)`, "204 No Content");
+            showToast(`Order #${orderId} deleted (Demo Mode).`, "success");
+          }
+          if (Number(els.orderIdInput.value) === orderId) resetForm();
+          renderAll();
+        } catch (err) {
+          showToast("Delete failed: " + err.message, "error");
+          logActivity("DELETE", `${API_BASE}/${orderId}`, "ERROR", { message: err.message });
+        }
+      }
+
+      function triggerDownload(filename, text) {
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadOrderTxt(order) {
+        const line = "==================================================";
+        const content = [
+          line,
+          "                 ORDER DETAILS",
+          line,
+          `Order ID:       ${order.orderId ?? "N/A"}`,
+          `Customer Name:  ${order.customerName}`,
+          `Product:        ${order.product}`,
+          `Quantity:       ${order.quantity}`,
+          line
+        ].join("\n");
+        triggerDownload(`order_${order.orderId}.txt`, content);
+      }
+
+      els.orderForm.addEventListener("submit", handleFormSubmit);
+      els.cancelEditBtn.addEventListener("click", resetForm);
+      els.searchInput.addEventListener("input", renderTable);
+      els.filterProduct.addEventListener("change", renderTable);
+
+      els.refreshBtn.addEventListener("click", async () => {
+        if (isLiveMode) {
+          try {
+            orders = await apiFetch(API_BASE);
+            renderAll();
+            logActivity("GET", API_BASE, "200 OK", orders);
+            showToast("Orders refreshed from MySQL.", "info");
+          } catch (err) {
+            showToast("Could not reach API: " + err.message, "error");
+          }
+        } else {
+          orders = loadDemoOrders();
+          renderAll();
+          logActivity("GET", "(localStorage)", "REFRESHED", orders);
+          showToast("Demo orders refreshed.", "info");
+        }
+      });
+
+      els.resetDemoBtn.addEventListener("click", () => {
+        orders = structuredClone(INITIAL_DEMO_DATA);
+        saveDemoOrders(orders);
+        renderAll();
+        showToast("Demo data reset to defaults.", "info");
+        logActivity("RESET", "(localStorage)", "OK", orders);
+      });
+
+      detectAndLoad();
+    })();
+  </script>
+</body>
+</html>
